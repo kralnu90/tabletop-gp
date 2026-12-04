@@ -1,6 +1,6 @@
 # Tabletop Racing: handover notes
 
-**Version:** 2.1.0 (2.0.0 was the full rebuild of the v1 single-track prototype)
+**Version:** 2.1.1 (2.0.0 was the full rebuild of the v1 single-track prototype)
 **Repo plan:** repo `kralnu90/tabletop-gp`, GitHub Pages at kralnugames.com/tabletop-gp/ (Kris enables Pages), listed on the hub WIP page
 
 ## Files
@@ -20,6 +20,11 @@
 - Controls: on-screen buttons (auto-accelerate on by default), tilt (optional), keyboard (arrows/WASD, Space/Shift drift, Esc/P pause), gamepad.
 - Audio: all generated with Web Audio (engine, SFX, looping music). Separate Music/SFX volumes.
 - Menus follow the Kralnu Standard: Play / Garage / Settings / More / Records, More holds How to Play, What's New, Credits, Review, Support, Get Latest Version. Install button only when installable.
+
+## 2.1.1 changes
+- Install button bug: `.btn{display:inline-flex}` beat the `hidden` attribute, so the button showed even inside the installed app. Added a global `[hidden]{display:none!important}`.
+- Installed check now also counts fullscreen/minimal-ui display modes, the Android app referrer and `getInstalledRelatedApps` (manifest `related_applications` + explicit `id`), and remembers an `appinstalled` event for the session.
+- Manifest icons split into separate `any` and `maskable` entries.
 
 ## 2.1.0 changes
 - Grid fix: cars are held still during the countdown (they used to reverse because the countdown held the brake at 0 speed, and braking at a standstill means reverse).
@@ -47,7 +52,7 @@
 - Tested in headless Chrome at phone and desktop sizes (menus, a full Grand Prix, Quick Race, Time Trial, keyboard drift). Not yet tested on a real phone, and sound couldn't be heard in testing.
 - `window.TR_DEBUG` is a small test hook (autopilot, overview camera). Harmless, but can be removed before Play Store.
 
-## Release checklist for 2.1.0
+## Release checklist for 2.1.1
 - [x] VERSION and version.json bumped together
 - [x] What's New updated
 - [x] SW cache name bumped

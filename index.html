@@ -18,6 +18,7 @@
    LAYOUT: one centred card per screen, 2-column icon tiles, primary action spans the full width. */
 :root{--ink:#3a2414;--cream:#fff3dc;--orange:#ff7a1a;--yellow:#ffcf3a;--teal:#1fa596;--red:#e63946;--sa-t:env(safe-area-inset-top,0px);--sa-b:env(safe-area-inset-bottom,0px);--sa-l:env(safe-area-inset-left,0px);--sa-r:env(safe-area-inset-right,0px);--disp:'Lilita One','Arial Rounded MT Bold',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:#1a0f08;color:var(--ink);font:16px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
@@ -176,7 +177,7 @@ p{margin:.4em 0 .8em}
   </div>
   <div class="wallet"><i class="kb"></i><span class="kbAmt">0</span>&nbsp;Kb</div>
   <button class="btn" id="installBtn" hidden data-i="install">Install</button>
-  <div class="ver" id="verTxt">v2.1.0</div>
+  <div class="ver" id="verTxt">v2.1.1</div>
 </div>
 
 <div class="scr" id="modes">
@@ -326,6 +327,8 @@ p{margin:.4em 0 .8em}
 <div class="scr" id="news">
   <div class="panel news">
     <div class="ph"><button class="back" aria-label="Back" data-i="back"></button><h2>What's New</h2></div>
+    <h3>v2.1.1 · Fix</h3>
+    <ul><li>The Install button now hides once the game is installed, and when you play from the home screen</li></ul>
     <h3>v2.1.0 · Clutter and landscape</h3>
     <ul>
       <li>Cars no longer roll backwards on the grid before the start</li>
@@ -376,7 +379,7 @@ p{margin:.4em 0 .8em}
     <div class="ph"><button class="back" aria-label="Back" data-i="back"></button><h2>Review</h2></div>
     <p>Got thoughts, found a bug, or have an idea for a track? Kralnu Games would love to hear it.</p>
     <p>Email: <b>hello@kralnugames.com</b></p>
-    <div class="row"><a class="btn pri" style="text-decoration:none" href="mailto:hello@kralnugames.com?subject=Tabletop%20Racing%20feedback%20(v2.1.0)">Write an email</a></div>
+    <div class="row"><a class="btn pri" style="text-decoration:none" href="mailto:hello@kralnugames.com?subject=Tabletop%20Racing%20feedback%20(v2.1.1)">Write an email</a></div>
   </div>
 </div>
 
@@ -453,7 +456,7 @@ p{margin:.4em 0 .8em}
 <script>
 {
 'use strict';
-const VERSION='2.1.0';
+const VERSION='2.1.1';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
 const angDiff=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
@@ -1134,10 +1137,12 @@ $('#edDone').onclick=()=>{SFX.click();save();layoutTouch();back()};
 $('#sLayout').onclick=()=>{SFX.click();go('ctrlEdit')};
 
 /* ---------- PWA: install, updates ---------- */
-let deferredPrompt=null;const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferredPrompt=null,appInstalled=false;const isStandalone=()=>['standalone','fullscreen','minimal-ui','window-controls-overlay'].some(m=>matchMedia(`(display-mode: ${m})`).matches)||navigator.standalone===true||document.referrer.startsWith('android-app://');const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;refreshInstall()});
-addEventListener('appinstalled',()=>{deferredPrompt=null;refreshInstall();toast('Installed! Find Tabletop Racing on your home screen.')});
-function refreshInstall(){$('#installBtn').hidden=isStandalone()||!(deferredPrompt||isIOS)}
+addEventListener('appinstalled',()=>{deferredPrompt=null;appInstalled=true;refreshInstall();toast('Installed! Find Tabletop Racing on your home screen.')});
+function refreshInstall(){$('#installBtn').hidden=isStandalone()||appInstalled||!(deferredPrompt||isIOS)}
+['standalone','fullscreen','minimal-ui'].forEach(m=>{try{matchMedia(`(display-mode: ${m})`).addEventListener('change',refreshInstall)}catch(e){}});
+if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(a=>{appInstalled=a.length>0;refreshInstall()}).catch(()=>{});
 $('#installBtn').onclick=async()=>{SFX.click();if(deferredPrompt){deferredPrompt.prompt();try{await deferredPrompt.userChoice}catch(e){}deferredPrompt=null;refreshInstall()}else if(isIOS){confirmBox('Add to Home Screen','On iPhone or iPad: tap the Share button in Safari, then "Add to Home Screen".','OK',()=>{})}};
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 const newer=(a,b)=>{const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false}return false};
