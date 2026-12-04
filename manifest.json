@@ -4,7 +4,7 @@
   "description": "Race toy cars across desks, workbenches and game-night tables. A Kralnu Games title.",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "any",
   "background_color": "#1a0f08",
   "theme_color": "#3a2414",
@@ -34,5 +34,9 @@
       "platform": "webapp",
       "url": "https://kralnugames.com/tabletop-gp/manifest.json"
     }
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone"
   ]
 }

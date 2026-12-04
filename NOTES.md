@@ -1,6 +1,6 @@
 # Tabletop Racing: handover notes
 
-**Version:** 2.1.1 (2.0.0 was the full rebuild of the v1 single-track prototype)
+**Version:** 2.1.2 (2.0.0 was the full rebuild of the v1 single-track prototype)
 **Repo plan:** repo `kralnu90/tabletop-gp`, GitHub Pages at kralnugames.com/tabletop-gp/ (Kris enables Pages), listed on the hub WIP page
 
 ## Files
@@ -20,6 +20,11 @@
 - Controls: on-screen buttons (auto-accelerate on by default), tilt (optional), keyboard (arrows/WASD, Space/Shift drift, Esc/P pause), gamepad.
 - Audio: all generated with Web Audio (engine, SFX, looping music). Separate Music/SFX volumes.
 - Menus follow the Kralnu Standard: Play / Garage / Settings / More / Records, More holds How to Play, What's New, Credits, Review, Support, Get Latest Version. Install button only when installable.
+
+## 2.1.2 changes
+- Full screen: manifest `display: fullscreen` (with `display_override` fallback to standalone) so the installed Android app hides the status bar. Settings › Full screen (`S.settings.fs`, default on) also calls the Fullscreen API on the first tap or keypress, for browser play. Browsers only allow this from a user gesture.
+- iPhone: the Fullscreen API isn't available for pages, so the note reads "Not supported on this device" and the status bar stays.
+- Existing installs pick up the manifest change when Chrome refreshes the app (can take up to a day); the in-game setting works straight away.
 
 ## 2.1.1 changes
 - Install button bug: `.btn{display:inline-flex}` beat the `hidden` attribute, so the button showed even inside the installed app. Added a global `[hidden]{display:none!important}`.
@@ -52,7 +57,7 @@
 - Tested in headless Chrome at phone and desktop sizes (menus, a full Grand Prix, Quick Race, Time Trial, keyboard drift). Not yet tested on a real phone, and sound couldn't be heard in testing.
 - `window.TR_DEBUG` is a small test hook (autopilot, overview camera). Harmless, but can be removed before Play Store.
 
-## Release checklist for 2.1.1
+## Release checklist for 2.1.2
 - [x] VERSION and version.json bumped together
 - [x] What's New updated
 - [x] SW cache name bumped

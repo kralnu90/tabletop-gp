@@ -177,7 +177,7 @@ p{margin:.4em 0 .8em}
   </div>
   <div class="wallet"><i class="kb"></i><span class="kbAmt">0</span>&nbsp;Kb</div>
   <button class="btn" id="installBtn" hidden data-i="install">Install</button>
-  <div class="ver" id="verTxt">v2.1.1</div>
+  <div class="ver" id="verTxt">v2.1.2</div>
 </div>
 
 <div class="scr" id="modes">
@@ -251,6 +251,7 @@ p{margin:.4em 0 .8em}
     <div class="set"><span class="l">Difficulty</span><div class="seg" data-set="diff"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Hard</button></div></div>
     <div class="set"><span class="l">Laps per race</span><div class="seg" data-set="laps"><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
     <div class="set"><span class="l">Touch buttons<br><small class="note">Move and resize them</small></span><button class="btn" id="sLayout" style="min-height:42px;font-size:17px;padding:6px 14px">Edit layout</button></div>
+    <div class="set"><span class="l">Full screen<br><small class="note" id="fsNote">Hides the phone's status bar</small></span><div class="seg" data-set="fs"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
     <div class="set"><span class="l">Vibration</span><div class="seg" data-set="haptics"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
     <div class="row"><button class="btn danger" id="sReset">Reset save data</button></div>
   </div>
@@ -327,6 +328,8 @@ p{margin:.4em 0 .8em}
 <div class="scr" id="news">
   <div class="panel news">
     <div class="ph"><button class="back" aria-label="Back" data-i="back"></button><h2>What's New</h2></div>
+    <h3>v2.1.2 · Full screen</h3>
+    <ul><li>Full screen mode hides the phone's time, signal and battery bar in portrait and landscape (Settings › Full screen, on by default)</li></ul>
     <h3>v2.1.1 · Fix</h3>
     <ul><li>The Install button now hides once the game is installed, and when you play from the home screen</li></ul>
     <h3>v2.1.0 · Clutter and landscape</h3>
@@ -379,7 +382,7 @@ p{margin:.4em 0 .8em}
     <div class="ph"><button class="back" aria-label="Back" data-i="back"></button><h2>Review</h2></div>
     <p>Got thoughts, found a bug, or have an idea for a track? Kralnu Games would love to hear it.</p>
     <p>Email: <b>hello@kralnugames.com</b></p>
-    <div class="row"><a class="btn pri" style="text-decoration:none" href="mailto:hello@kralnugames.com?subject=Tabletop%20Racing%20feedback%20(v2.1.1)">Write an email</a></div>
+    <div class="row"><a class="btn pri" style="text-decoration:none" href="mailto:hello@kralnugames.com?subject=Tabletop%20Racing%20feedback%20(v2.1.2)">Write an email</a></div>
   </div>
 </div>
 
@@ -456,7 +459,7 @@ p{margin:.4em 0 .8em}
 <script>
 {
 'use strict';
-const VERSION='2.1.1';
+const VERSION='2.1.2';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,TAU=Math.PI*2;
 const angDiff=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
@@ -490,7 +493,7 @@ $('#verTxt').textContent='v'+VERSION;
 
 /* ---------- Save ---------- */
 const KEY='tabletop-racing-save';
-const DEF={kb:0,owned:['rocket','bubble'],car:'rocket',paint:{},settings:{music:.5,sfx:.8,steer:'buttons',auto:true,diff:1,laps:3,haptics:true},rec:{},cups:[0,0,0],stats:{races:0,wins:0},gp:null,layout:{}};
+const DEF={kb:0,owned:['rocket','bubble'],car:'rocket',paint:{},settings:{music:.5,sfx:.8,steer:'buttons',auto:true,diff:1,laps:3,haptics:true,fs:true},rec:{},cups:[0,0,0],stats:{races:0,wins:0},gp:null,layout:{}};
 function loadSave(){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&typeof r==='object')return{...structuredClone(DEF),...r,settings:{...DEF.settings,...(r.settings||{})},stats:{...DEF.stats,...(r.stats||{})}}}catch(e){}return structuredClone(DEF)}
 let S=loadSave();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -1006,7 +1009,13 @@ function back(){SFX.click();stack.pop();show(cur()||null)}
 function home(){stack=['menu'];show('menu')}
 $$('.back').forEach(b=>b.addEventListener('click',back));
 $$('[data-go]').forEach(b=>b.addEventListener('click',()=>{SFX.click();const g=b.dataset.go;go(g)}));
-document.addEventListener('pointerdown',()=>audioInit(),{capture:true});
+const fsOK=()=>!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const fsOn=()=>!!(document.fullscreenElement||document.webkitFullscreenElement)||matchMedia('(display-mode: fullscreen)').matches;
+function enterFS(){if(!S.settings.fs||!fsOK()||document.fullscreenElement||document.webkitFullscreenElement)return;const el=document.documentElement;try{const r=el.requestFullscreen?el.requestFullscreen({navigationUI:'hide'}):el.webkitRequestFullscreen&&el.webkitRequestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function exitFS(){try{if(document.fullscreenElement){const r=document.exitFullscreen();if(r&&r.catch)r.catch(()=>{})}else if(document.webkitFullscreenElement)document.webkitExitFullscreen()}catch(e){}}
+let fsTried=false;
+document.addEventListener('pointerdown',e=>{audioInit();if(e.pointerType==='touch'||!fsTried){fsTried=true;enterFS()}},{capture:true});
+document.addEventListener('keydown',()=>{if(!fsTried){fsTried=true;enterFS()}},{capture:true});
 function onShow(id){
  if(id==='menu'){kbUI();const gp=S.gp;$('#mContinue').hidden=!gp;if(gp)$('#mContinueSub').textContent='Grand Prix · race '+(gp.round+1)+' of '+TR.length;$('#mPlay').classList.toggle('primary',!gp);$('#mPlay').style.gridColumn=gp?'auto':'';refreshInstall()}
  if(id==='modes'){const d=['Easy','Normal','Hard'][S.settings.diff],c=S.cups[S.settings.diff];$('#modeNote').textContent=`Difficulty: ${d} · ${S.settings.laps} laps (change in Settings)`;$('#gpSub').textContent=c?`Best trophy (${d}): ${['','Bronze','Silver','Gold'][c]}`:'3 tracks, points and a trophy'}
@@ -1095,14 +1104,15 @@ $('#cNo').onclick=()=>{SFX.click();$('#confirm').classList.remove('on')};
 $('#cYes').onclick=()=>{SFX.click();$('#confirm').classList.remove('on');cYes&&cYes()};
 
 /* Settings */
-function syncSettings(){const s=S.settings;$('#sMusic').value=s.music;$('#sSfx').value=s.sfx;$$('.seg').forEach(g=>{const k=g.dataset.set;g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(s[k])===b.dataset.v))})}
+function syncSettings(){const s=S.settings;const fn=$('#fsNote');if(fn)fn.textContent=fsOK()||fsOn()?'Hides the phone\'s status bar':'Not supported on this device';$('#sMusic').value=s.music;$('#sSfx').value=s.sfx;$$('.seg').forEach(g=>{const k=g.dataset.set;g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(s[k])===b.dataset.v))})}
 $('#sMusic').oninput=e=>{S.settings.music=+e.target.value;setVol();save()};
 $('#sSfx').oninput=e=>{S.settings.sfx=+e.target.value;setVol();save()};
 $('#sSfx').onchange=()=>SFX.lap();
 $$('.seg button').forEach(b=>b.onclick=async()=>{const k=b.parentElement.dataset.set;let v=b.dataset.v;v=v==='true'?true:v==='false'?false:isNaN(+v)?v:+v;
  if(k==='steer'&&v==='tilt'){let ok=true;try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){ok=(await DeviceOrientationEvent.requestPermission())==='granted'}}catch(e){ok=false}
   setTimeout(()=>{if(!tiltOK){toast('Tilt isn\'t available on this device, so the buttons stay on.')}},900);if(!ok){toast('Tilt permission was not given.');return}}
- S.settings[k]=v;save();syncSettings();SFX.click();layoutTouch()});
+ S.settings[k]=v;save();syncSettings();SFX.click();layoutTouch();
+ if(k==='fs'){if(v){if(!fsOK()&&!fsOn())toast('Full screen isn\'t supported on this device.');else enterFS()}else exitFS()}});
 $('#sReset').onclick=()=>confirmBox('Reset save data?','This wipes your K-Buks, cars, records, trophies and settings. It can\'t be undone.','Reset',()=>{S=structuredClone(DEF);save();setVol();syncSettings();kbUI();toast('Save data reset.')});
 
 /* Garage */
