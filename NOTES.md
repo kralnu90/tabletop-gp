@@ -1,6 +1,6 @@
 # Tabletop Racing: handover notes
 
-**Version:** 2.0.0 (full rebuild of the v1 single-track prototype)
+**Version:** 2.1.0 (2.0.0 was the full rebuild of the v1 single-track prototype)
 **Repo plan:** repo `kralnu90/tabletop-gp`, GitHub Pages at kralnugames.com/tabletop-gp/ (Kris enables Pages), listed on the hub WIP page
 
 ## Files
@@ -21,9 +21,21 @@
 - Audio: all generated with Web Audio (engine, SFX, looping music). Separate Music/SFX volumes.
 - Menus follow the Kralnu Standard: Play / Garage / Settings / More / Records, More holds How to Play, What's New, Credits, Review, Support, Get Latest Version. Install button only when installable.
 
+## 2.1.0 changes
+- Grid fix: cars are held still during the countdown (they used to reverse because the countdown held the brake at 0 speed, and braking at a standstill means reverse).
+- Track clutter, placed by each track's seed in `buildTrack` (tables `OBST`, `OBDIM`, `LOOSESC`, `SLOWCOL`):
+  - Fixed capsules (`T.obs`): pencils/ruler (desk), screwdrivers/spanner/pencil (bench), dominoes/pencil (felt). They start under a rail and lean downstream, so there's no pocket to get trapped in. They cover at most about half the width.
+  - Loose objects (`T.loose`, runtime copy `R.loose`, `updateLoose`): erasers, paperclips, pins, sharpener / bolts, nuts, washers / dice, chips, meeples. Pushed by cars, kept inside the rails, bounce off clutter and each other.
+  - Slow patches (`T.slow`): shavings / sawdust / popcorn, extra drag while inside.
+  - Spills cut from 3 to 2 per track to make room.
+- AI lane planner: collects every blocker within 300px ahead, subtracts them from the track width, and takes the free gap nearest its current line. Safety net: an AI car (or the autopilot) stuck below 45px/s for 0.9s reverses for 0.6s.
+- Landscape: manifest orientation `any`; landscape media queries for menus, HUD, editor and track select.
+- Touch layout editor (Settings › Touch buttons): drag to move, slider to resize; saved per orientation in `S.layout.portrait/landscape` as screen fractions plus a size multiplier (`TBASE` = base px). Reset clears the current orientation. Buttons can overlap if you put them on top of each other; there's no guard against that.
+- Track select: the carousel can now centre every card, and the selected one is outlined.
+
 ## Save data
 - localStorage key `tabletop-racing-save`. Saved after every change, on `visibilitychange` (hidden) and `pagehide`.
-- Fields: `kb, owned, car, paint, settings, rec{trackId:{lap, race2/3/5, ghost}}, cups[3], stats, gp`.
+- Fields: `kb, owned, car, paint, settings, rec{trackId:{lap, race2/3/5, ghost}}, cups[3], stats, gp, layout{portrait,landscape}`.
 
 ## Known limits / honest notes
 - Inside the Claude artifact viewer the service worker, install prompt, update check and tilt are blocked by the sandbox. They need the GitHub Pages build.
@@ -31,14 +43,15 @@
 - AI cars don't drift; they rely on clean lines and boost pads.
 - The Time Trial ghost is only saved from Time Trial laps. A faster lap set in a Quick Race still counts as the lap record, which you must beat for a new ghost.
 - Lilita One loads from Google Fonts on first visit; offline before that it falls back to a system font.
+- 2.1.0: AI stress-tested with a fast simulation (9 races, every car finished, lap times steady). The obstacle layout changed the tracks, so 2.0.0 lap records are now a bit harder to beat.
 - Tested in headless Chrome at phone and desktop sizes (menus, a full Grand Prix, Quick Race, Time Trial, keyboard drift). Not yet tested on a real phone, and sound couldn't be heard in testing.
 - `window.TR_DEBUG` is a small test hook (autopilot, overview camera). Harmless, but can be removed before Play Store.
 
-## Release checklist for 2.0.0
+## Release checklist for 2.1.0
 - [x] VERSION and version.json bumped together
 - [x] What's New updated
 - [x] SW cache name bumped
-- [x] Hub: WIP card + news post added (kralnu90.github.io)
+- [x] Hub: WIP card refreshed + news post added (kralnu90.github.io)
 - [x] NOTES.md updated
 
 ## Ideas for next versions
