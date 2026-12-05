@@ -66,9 +66,10 @@
 
 ## Roadmap (agreed Dec 2026)
 - **v2.2 Daily Races + K-Buks overhaul** (proposed next): 3 date-seeded races a day (Easy / Normal / Hard), each with a twist; medals, first-clear rewards and a streak bonus. K-Buks gain real uses (see the proposal in chat: car upgrades, cosmetics, track variants, toy box).
+- **v2.2b Race modes** (with or right after v2.2): Sprint (point-to-point), Drag (straight ruler strip, timing-based gears), Drift (score points for drift chains), Endurance (long race with battery/tyre wear). Also feed the daily-race twists.
 - **v2.3 A living table**: giant hand moving the mug, cat paw, phone buzz, live coffee spill, lights-out lap; each telegraphed first.
 - **v2.4 Toy mechanics**: battery / pull-back / wind-up cars, pit lane, Garage becomes toy modding.
-- **v2.5 Race your own table**: photo, draw a loop, race it, share by code. Runs on the device, no server.
+- **v2.5 Track builder**: draw your own track on any table theme (and place toy-box props), then the photo version: snap your real table, draw a loop, race it. Share by code; runs on the device, no server.
 - **v3.0 The Big House campaign**: books as ramps, loops, desk drops, room-by-room story to the garden.
 - Dropped: face-to-face party mode.
 - Still open: mode-7 behind-the-car view later; a real 3D bonnet view only if the game earns it.
