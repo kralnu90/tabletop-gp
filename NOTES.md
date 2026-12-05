@@ -1,6 +1,6 @@
 # Tabletop Racing: handover notes
 
-**Version:** 2.3.0 (2.0.0 was the full rebuild of the v1 single-track prototype)
+**Version:** 2.4.0 (2.0.0 was the full rebuild of the v1 single-track prototype)
 **Repo plan:** repo `kralnu90/tabletop-gp`, GitHub Pages at kralnugames.com/tabletop-gp/ (Kris enables Pages), listed on the hub WIP page
 
 ## Files
@@ -20,6 +20,17 @@
 - Controls: on-screen buttons (auto-accelerate on by default), tilt (optional), keyboard (arrows/WASD, Space/Shift drift, Esc/P pause), gamepad.
 - Audio: all generated with Web Audio (engine, SFX, looping music). Separate Music/SFX volumes.
 - Menus follow the Kralnu Standard: Play / Garage / Settings / More / Records, More holds How to Play, What's New, Credits, Review, Support, Get Latest Version. Install button only when installable.
+
+## 2.4.0 changes (The living table)
+- Event system (`initEvents`, `startEvent`, `updateEvents`, `drawEventsLow/High`), one event at a time, aimed just ahead of the player (or the leader in the menu race). Every event shows a yellow warning banner (`#evWarn`) and an on-track telegraph first.
+  - **Hand**: shadow + dashed red ring for 1.6s, then a hand sets a mug on one side of the track (solid circle in `R.temp`, AI plans around it; thud + camera shake + push). It stays 10-14s, then the hand comes back and lifts it.
+  - **Cat paw**: red stripes across the road and a paw shadow for 1.3s, then the paw sweeps across (0.8s), shoving cars (and a short spin) and batting loose clutter.
+  - **Phone**: a phone lies beside the track (`R.phone`); it buzzes when the player is 260-480px before it (at most every 45s). Screen lights up, then 2s of shaking for cars within 300px.
+  - **Coffee**: a mug/glass near a clear straight wobbles with a "!" then tips (drawn by `drawTipped`), leaving a new spill on the track (added to `R.haz`). Only on clear straights (`spotFree`) to avoid unwinnable pile-ups, so it's rarer on the desk.
+  - **Lights out**: 1s flicker, 8s dark (`R.dark` drives `drawNight`), 1s fade back.
+- Settings › Living table: Off / Some / Lots (`S.settings.chaos`, default Some). Off in Time Trial. New daily twist "Busy table" (= Lots). The menu background race shows events too, without sounds or banners.
+- Placement safety: hand mugs avoid clutter, spills, the grid and the endurance pit box. Every car finished in all simulated races with Lots.
+- Debug: `TR_DEBUG.ev('hand'|'paw'|'phone'|'coffee'|'lights')` forces an event.
 
 ## 2.3.0 changes (Race Modes)
 - Play › Race Modes screen (`#rmodes`) with four modes.
@@ -73,7 +84,7 @@
 - Tested in headless Chrome at phone and desktop sizes (menus, a full Grand Prix, Quick Race, Time Trial, keyboard drift). Not yet tested on a real phone, and sound couldn't be heard in testing.
 - `window.TR_DEBUG` is a small test hook (autopilot, overview camera). Harmless, but can be removed before Play Store.
 
-## Release checklist for 2.3.0
+## Release checklist for 2.4.0
 - [x] VERSION and version.json bumped together
 - [x] What's New updated
 - [x] SW cache name bumped
@@ -83,7 +94,7 @@
 ## Roadmap (agreed Dec 2026)
 - **v2.2 Daily Races + K-Buks overhaul** (DONE in 2.2.0): 3 date-seeded races a day (Easy / Normal / Hard), each with a twist; medals, first-clear rewards and a streak bonus. K-Buks gain real uses (see the proposal in chat: car upgrades, cosmetics, track variants, toy box).
 - **v2.3 Race modes** (DONE in 2.3.0): Sprint (point-to-point), Drag (straight ruler strip, timing-based gears), Drift (score points for drift chains), Endurance (long race with battery/tyre wear). Also feed the daily-race twists.
-- **v2.4 A living table**: giant hand moving the mug, cat paw, phone buzz, live coffee spill, lights-out lap; each telegraphed first.
+- **v2.4 A living table** (DONE in 2.4.0): giant hand moving the mug, cat paw, phone buzz, live coffee spill, lights-out lap; each telegraphed first.
 - **v2.5 Toy mechanics**: battery / pull-back / wind-up cars, pit lane, Garage becomes toy modding.
 - **v2.6 Track builder**: draw your own track on any table theme (and place toy-box props), then the photo version: snap your real table, draw a loop, race it. Share by code; runs on the device, no server.
 - **v3.0 The Big House campaign**: books as ramps, loops, desk drops, room-by-room story to the garden.
