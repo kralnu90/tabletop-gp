@@ -1,6 +1,6 @@
 # Tabletop Racing: handover notes
 
-**Version:** 2.2.0 (2.0.0 was the full rebuild of the v1 single-track prototype)
+**Version:** 2.3.0 (2.0.0 was the full rebuild of the v1 single-track prototype)
 **Repo plan:** repo `kralnu90/tabletop-gp`, GitHub Pages at kralnugames.com/tabletop-gp/ (Kris enables Pages), listed on the hub WIP page
 
 ## Files
@@ -20,6 +20,14 @@
 - Controls: on-screen buttons (auto-accelerate on by default), tilt (optional), keyboard (arrows/WASD, Space/Shift drift, Esc/P pause), gamepad.
 - Audio: all generated with Web Audio (engine, SFX, looping music). Separate Music/SFX volumes.
 - Menus follow the Kralnu Standard: Play / Garage / Settings / More / Records, More holds How to Play, What's New, Credits, Review, Support, Get Latest Version. Install button only when installable.
+
+## 2.3.0 changes (Race Modes)
+- Play › Race Modes screen (`#rmodes`) with four modes.
+- **Sprint** (`type:'sprint'`): open point-to-point courses in `SPRINTS` (Desk Dash, Bench Run, Felt Rally), built by `buildGeom` with `open:true` (clamped indices `T.wi`, start line at `T.startK`=20, finish at `T.finK`=N-32, runoff and end blocks; `T.lapLen` is the start-to-finish distance). `locate` sets `raceDist` directly on open courses. Best time stored as `S.rec['sp-…'].race1`.
+- **Drag** (`type:'drag'`): its own scene (`startDrag`, `dragStep`, `dragShift`, `renderDrag`, `dragResults`, HUD `#dragHud`). 1400px ruler strip. Tap SHIFT on green to launch (under 0.22s = perfect; tapping in the last ~1.6s of the countdown = jump start, +0.5s). 4 gears; shift quality by RPM: Perfect 0.80-0.94 (+45 speed), Good 0.62+, Early below, Late at the limiter. Rival drives the same car model (no upgrades). Balance tested by script: perfect play beats Hard; average play loses on Normal/Hard. Reward 90/30 Kb × difficulty + 10 per perfect. Best time `S.rec.drag.best`.
+- **Drift** (`type:'drift'`): solo, 2 laps. Points while drifting (drift button or big slip) at speed: per second about speed/8 × (1 + slip/120), multiplier +1 every 1.5s up to ×5; banks after 0.8s off-drift; a rail hit, clutter hit or spin breaks the chain. Medals per lap 700 / 1500 / 2400 (`DRIFT_MEDAL`) are a first guess, so tune them after real play. Kb = score/25 (max 400) + medal bonus. Best score `S.rec[recKey].drift`.
+- **Endurance** (`type:'endu'`): 10 laps. Tyres wear over about 5.5 laps (×2.2 while sliding, rail hits cost extra) and the battery over about 6.5 laps; low tyres cut grip (to 55%), a flat battery cuts top speed (to 72%). Pit box on the start straight (`R.pitK`=N-30, `R.pitLat`): stop in it for a 2.4s service. AI pits at tyres below 45% or battery below 25%, not on the last lap. "Box, box!" warning for the player. Rewards ×2.
+- Fixes found while testing: cars in service or finished on open courses no longer reverse (braking at a standstill = reverse).
 
 ## 2.2.0 changes
 - **Daily Races** (`dailySet`, `dailyState`, `dailyResult`): 3 races a day from a seed of the local date (`hashStr('tabletop-'+date)`), Easy/Normal/Hard. Each gets a different twist from `TWISTS` (night, spills, borrowed car, no drifting, 5 laps, 1 lap, slippery), a shuffled track, sometimes Reverse (free to race in dailies). Rewards: first finish 100/200/350, medal bonus paid only on improvement (gold 60/120/200), streak bonus min(streak,7)*20 on the first finish of a day. Daily races don't touch track records. Rivals depend on the player's car, so they can differ between players; the track and twist are the same for everyone.
@@ -65,7 +73,7 @@
 - Tested in headless Chrome at phone and desktop sizes (menus, a full Grand Prix, Quick Race, Time Trial, keyboard drift). Not yet tested on a real phone, and sound couldn't be heard in testing.
 - `window.TR_DEBUG` is a small test hook (autopilot, overview camera). Harmless, but can be removed before Play Store.
 
-## Release checklist for 2.2.0
+## Release checklist for 2.3.0
 - [x] VERSION and version.json bumped together
 - [x] What's New updated
 - [x] SW cache name bumped
@@ -74,10 +82,10 @@
 
 ## Roadmap (agreed Dec 2026)
 - **v2.2 Daily Races + K-Buks overhaul** (DONE in 2.2.0): 3 date-seeded races a day (Easy / Normal / Hard), each with a twist; medals, first-clear rewards and a streak bonus. K-Buks gain real uses (see the proposal in chat: car upgrades, cosmetics, track variants, toy box).
-- **v2.2b Race modes** (with or right after v2.2): Sprint (point-to-point), Drag (straight ruler strip, timing-based gears), Drift (score points for drift chains), Endurance (long race with battery/tyre wear). Also feed the daily-race twists.
-- **v2.3 A living table**: giant hand moving the mug, cat paw, phone buzz, live coffee spill, lights-out lap; each telegraphed first.
-- **v2.4 Toy mechanics**: battery / pull-back / wind-up cars, pit lane, Garage becomes toy modding.
-- **v2.5 Track builder**: draw your own track on any table theme (and place toy-box props), then the photo version: snap your real table, draw a loop, race it. Share by code; runs on the device, no server.
+- **v2.3 Race modes** (DONE in 2.3.0): Sprint (point-to-point), Drag (straight ruler strip, timing-based gears), Drift (score points for drift chains), Endurance (long race with battery/tyre wear). Also feed the daily-race twists.
+- **v2.4 A living table**: giant hand moving the mug, cat paw, phone buzz, live coffee spill, lights-out lap; each telegraphed first.
+- **v2.5 Toy mechanics**: battery / pull-back / wind-up cars, pit lane, Garage becomes toy modding.
+- **v2.6 Track builder**: draw your own track on any table theme (and place toy-box props), then the photo version: snap your real table, draw a loop, race it. Share by code; runs on the device, no server.
 - **v3.0 The Big House campaign**: books as ramps, loops, desk drops, room-by-room story to the garden.
 - Dropped: face-to-face party mode.
 - Still open: mode-7 behind-the-car view later; a real 3D bonnet view only if the game earns it.
