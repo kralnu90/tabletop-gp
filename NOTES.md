@@ -1,6 +1,6 @@
 # Tabletop Racing: handover notes
 
-**Version:** 2.4.0 (2.0.0 was the full rebuild of the v1 single-track prototype)
+**Version:** 2.5.0 (2.0.0 was the full rebuild of the v1 single-track prototype)
 **Repo plan:** repo `kralnu90/tabletop-gp`, GitHub Pages at kralnugames.com/tabletop-gp/ (Kris enables Pages), listed on the hub WIP page
 
 ## Files
@@ -20,6 +20,18 @@
 - Controls: on-screen buttons (auto-accelerate on by default), tilt (optional), keyboard (arrows/WASD, Space/Shift drift, Esc/P pause), gamepad.
 - Audio: all generated with Web Audio (engine, SFX, looping music). Separate Music/SFX volumes.
 - Menus follow the Kralnu Standard: Play / Garage / Settings / More / Records, More holds How to Play, What's New, Credits, Review, Support, Get Latest Version. Install button only when installable.
+
+## 2.5.0 changes (Toy motors)
+- Each car has a stock motor (`CARS[].motor`): Pocket Rocket and Phantom R battery, Bubble and Stinger GT wind-up, Bolt Buggy pull-back, Brick Van flywheel. The player can swap motors per car (`S.motor[car]`) once the kit is bought (`S.mk`, 400 Kb each, works on all cars). `motorMul` and `motorStep` hold the logic; `c.energy` drives the new HUD meter (`#hEnC`).
+  - **Battery**: drains over about 6 laps (not in Endurance, which has its own battery); under 20% it loses speed and pickup. A blue charger pad on every track (`haz t:'charge'`) adds 40% (1.5s cooldown).
+  - **Pull-back** (player): hold Brake below 130px/s (or on the grid during the countdown) to wind; let go for a boost of up to 1.4-1.5s. 0.8s grace after the launch before you can rewind. AI pull-back cars get a random launch boost.
+  - **Wind-up** (player): drift-boost tiers go into the spring instead of an instant boost, plus slow winding while drifting; the spring then gives +16% top speed and extra pickup on the straights while it unwinds.
+  - **Flywheel**: builds to +12% top speed / +10% pickup while you stay above 80% speed; any bump (`c.fwHit`) cuts it to 30%. Works for AI too.
+- Gadgets (`GADGETS`, 450 Kb each, one per car `S.gad`): Magnet (half the shove from car hits, paws, phones and hand thumps), Lolly-stick spoiler (+25% grip above 230px/s), Big cell (energy ×1.4), Eraser bumper (half the speed lost on rail hits).
+- Upgrades renamed as toy parts (Rubber-band tyres, Bigger motor, Gear set); same effects and save fields.
+- Garage "Upgrades" tab is now "Mods" (motor, gadget, parts). The Car tab shows the current motor and gadget.
+- Bug found while testing: the pull-back release ran during the countdown and wiped the winding, so stepCar now skips it until GO.
+- Limits: AI doesn't use the pull-back or wind-up tricks (passive motors only). Charger pads can sit on gentle bends.
 
 ## 2.4.0 changes (The living table)
 - Event system (`initEvents`, `startEvent`, `updateEvents`, `drawEventsLow/High`), one event at a time, aimed just ahead of the player (or the leader in the menu race). Every event shows a yellow warning banner (`#evWarn`) and an on-track telegraph first.
@@ -84,7 +96,7 @@
 - Tested in headless Chrome at phone and desktop sizes (menus, a full Grand Prix, Quick Race, Time Trial, keyboard drift). Not yet tested on a real phone, and sound couldn't be heard in testing.
 - `window.TR_DEBUG` is a small test hook (autopilot, overview camera). Harmless, but can be removed before Play Store.
 
-## Release checklist for 2.4.0
+## Release checklist for 2.5.0
 - [x] VERSION and version.json bumped together
 - [x] What's New updated
 - [x] SW cache name bumped
@@ -95,7 +107,7 @@
 - **v2.2 Daily Races + K-Buks overhaul** (DONE in 2.2.0): 3 date-seeded races a day (Easy / Normal / Hard), each with a twist; medals, first-clear rewards and a streak bonus. K-Buks gain real uses (see the proposal in chat: car upgrades, cosmetics, track variants, toy box).
 - **v2.3 Race modes** (DONE in 2.3.0): Sprint (point-to-point), Drag (straight ruler strip, timing-based gears), Drift (score points for drift chains), Endurance (long race with battery/tyre wear). Also feed the daily-race twists.
 - **v2.4 A living table** (DONE in 2.4.0): giant hand moving the mug, cat paw, phone buzz, live coffee spill, lights-out lap; each telegraphed first.
-- **v2.5 Toy mechanics**: battery / pull-back / wind-up cars, pit lane, Garage becomes toy modding.
+- **v2.5 Toy mechanics** (DONE in 2.5.0): battery / pull-back / wind-up cars, pit lane, Garage becomes toy modding.
 - **v2.6 Track builder**: draw your own track on any table theme (and place toy-box props), then the photo version: snap your real table, draw a loop, race it. Share by code; runs on the device, no server.
 - **v3.0 The Big House campaign**: books as ramps, loops, desk drops, room-by-room story to the garden.
 - Dropped: face-to-face party mode.

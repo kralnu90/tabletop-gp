@@ -1,5 +1,5 @@
 // Tabletop Racing service worker. Bump CACHE with every release (matches VERSION in index.html).
-const CACHE = 'tabletop-racing-v2.4.0';
+const CACHE = 'tabletop-racing-v2.5.0';
 const CORE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
