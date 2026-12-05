@@ -1,6 +1,6 @@
 # Tabletop Racing: handover notes
 
-**Version:** 2.5.0 (2.0.0 was the full rebuild of the v1 single-track prototype)
+**Version:** 2.6.0 (2.0.0 was the full rebuild of the v1 single-track prototype)
 **Repo plan:** repo `kralnu90/tabletop-gp`, GitHub Pages at kralnugames.com/tabletop-gp/ (Kris enables Pages), listed on the hub WIP page
 
 ## Files
@@ -20,6 +20,15 @@
 - Controls: on-screen buttons (auto-accelerate on by default), tilt (optional), keyboard (arrows/WASD, Space/Shift drift, Esc/P pause), gamepad.
 - Audio: all generated with Web Audio (engine, SFX, looping music). Separate Music/SFX volumes.
 - Menus follow the Kralnu Standard: Play / Garage / Settings / More / Records, More holds How to Play, What's New, Credits, Review, Support, Get Latest Version. Install button only when installable.
+
+## 2.6.0 changes (Track builder)
+- Play › My Tracks (`#mytracks`): up to 8 custom tracks in `S.custom` (`{id,name,theme,W,H,col,seed,pts(flat ints),clutter,props:[[type,x,y,rot,v]]}`).
+- Builder (`#builder`, object `B`): pick Desk / Bench / Felt / Photo, draw one loop with a finger. `bFinish` resamples every 170 world px, clamps to the table, checks with `checkLoop` (length 2200-16000, no self-overlap, min corner radius half+14) and auto-smooths tight corners up to 3 times (Chaikin). The Smooth button smooths the raw stroke. Portrait screens get a portrait table (1650x2200).
+- Decorate step: theme props plus toy box extras (Rubber duck, Toy brick, 250 Kb each, `S.tb`); props can't sit on the track; clutter on/off; 5 track colours; name.
+- Photo tracks: the picture is downscaled to 1400px JPEG and stored in its own localStorage key (`tabletop-racing-photo-<id>`) so a big photo can't break the main save. If it doesn't fit, the track falls back to the desk with a toast. The photo is drawn as the table (`T.photoImg`); no auto props on photos.
+- Racing: `customTrack(id)` builds and caches; Race (Quick), Time trial, Drift. Records stored under `S.rec['c-<id>']`. Custom races pay half K-Buks.
+- Share codes: `TTR1:` + base64 JSON (points and props at 5px precision). Import validates the loop again and clamps everything. Photos don't travel in codes; shared photo tracks arrive on the desk.
+- Limits: no undo while drawing (Clear and redraw); no editing a saved track (delete and redraw); custom tracks aren't in Grand Prix or Daily Races.
 
 ## 2.5.0 changes (Toy motors)
 - Each car has a stock motor (`CARS[].motor`): Pocket Rocket and Phantom R battery, Bubble and Stinger GT wind-up, Bolt Buggy pull-back, Brick Van flywheel. The player can swap motors per car (`S.motor[car]`) once the kit is bought (`S.mk`, 400 Kb each, works on all cars). `motorMul` and `motorStep` hold the logic; `c.energy` drives the new HUD meter (`#hEnC`).
@@ -96,7 +105,7 @@
 - Tested in headless Chrome at phone and desktop sizes (menus, a full Grand Prix, Quick Race, Time Trial, keyboard drift). Not yet tested on a real phone, and sound couldn't be heard in testing.
 - `window.TR_DEBUG` is a small test hook (autopilot, overview camera). Harmless, but can be removed before Play Store.
 
-## Release checklist for 2.5.0
+## Release checklist for 2.6.0
 - [x] VERSION and version.json bumped together
 - [x] What's New updated
 - [x] SW cache name bumped
@@ -108,7 +117,7 @@
 - **v2.3 Race modes** (DONE in 2.3.0): Sprint (point-to-point), Drag (straight ruler strip, timing-based gears), Drift (score points for drift chains), Endurance (long race with battery/tyre wear). Also feed the daily-race twists.
 - **v2.4 A living table** (DONE in 2.4.0): giant hand moving the mug, cat paw, phone buzz, live coffee spill, lights-out lap; each telegraphed first.
 - **v2.5 Toy mechanics** (DONE in 2.5.0): battery / pull-back / wind-up cars, pit lane, Garage becomes toy modding.
-- **v2.6 Track builder**: draw your own track on any table theme (and place toy-box props), then the photo version: snap your real table, draw a loop, race it. Share by code; runs on the device, no server.
+- **v2.6 Track builder** (DONE in 2.6.0): draw your own track on any table theme (and place toy-box props), then the photo version: snap your real table, draw a loop, race it. Share by code; runs on the device, no server.
 - **v3.0 The Big House campaign**: books as ramps, loops, desk drops, room-by-room story to the garden.
 - Dropped: face-to-face party mode.
 - Still open: mode-7 behind-the-car view later; a real 3D bonnet view only if the game earns it.
