@@ -64,8 +64,11 @@
 - [x] Hub: WIP card refreshed + news post added (kralnu90.github.io)
 - [x] NOTES.md updated
 
-## Ideas for next versions
-- More tracks (kitchen-free themes: bedroom floor, garden table, train set)
-- AI drifting and per-rival personalities
-- Unlockable decals, horn sounds
-- Daily Challenge (seeded track + time target) under Play
+## Roadmap (agreed Dec 2026)
+- **v2.2 Daily Races + K-Buks overhaul** (proposed next): 3 date-seeded races a day (Easy / Normal / Hard), each with a twist; medals, first-clear rewards and a streak bonus. K-Buks gain real uses (see the proposal in chat: car upgrades, cosmetics, track variants, toy box).
+- **v2.3 A living table**: giant hand moving the mug, cat paw, phone buzz, live coffee spill, lights-out lap; each telegraphed first.
+- **v2.4 Toy mechanics**: battery / pull-back / wind-up cars, pit lane, Garage becomes toy modding.
+- **v2.5 Race your own table**: photo, draw a loop, race it, share by code. Runs on the device, no server.
+- **v3.0 The Big House campaign**: books as ramps, loops, desk drops, room-by-room story to the garden.
+- Dropped: face-to-face party mode.
+- Still open: mode-7 behind-the-car view later; a real 3D bonnet view only if the game earns it.
