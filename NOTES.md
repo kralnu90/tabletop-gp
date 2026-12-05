@@ -1,6 +1,6 @@
 # Tabletop Racing: handover notes
 
-**Version:** 2.1.2 (2.0.0 was the full rebuild of the v1 single-track prototype)
+**Version:** 2.2.0 (2.0.0 was the full rebuild of the v1 single-track prototype)
 **Repo plan:** repo `kralnu90/tabletop-gp`, GitHub Pages at kralnugames.com/tabletop-gp/ (Kris enables Pages), listed on the hub WIP page
 
 ## Files
@@ -20,6 +20,14 @@
 - Controls: on-screen buttons (auto-accelerate on by default), tilt (optional), keyboard (arrows/WASD, Space/Shift drift, Esc/P pause), gamepad.
 - Audio: all generated with Web Audio (engine, SFX, looping music). Separate Music/SFX volumes.
 - Menus follow the Kralnu Standard: Play / Garage / Settings / More / Records, More holds How to Play, What's New, Credits, Review, Support, Get Latest Version. Install button only when installable.
+
+## 2.2.0 changes
+- **Daily Races** (`dailySet`, `dailyState`, `dailyResult`): 3 races a day from a seed of the local date (`hashStr('tabletop-'+date)`), Easy/Normal/Hard. Each gets a different twist from `TWISTS` (night, spills, borrowed car, no drifting, 5 laps, 1 lap, slippery), a shuffled track, sometimes Reverse (free to race in dailies). Rewards: first finish 100/200/350, medal bonus paid only on improvement (gold 60/120/200), streak bonus min(streak,7)*20 on the first finish of a day. Daily races don't touch track records. Rivals depend on the player's car, so they can differ between players; the track and twist are the same for everyone.
+- **K-Buks uses**: upgrades `S.up[car]={t,m,g}` (levels 1-3, 150/350/700 Kb; tyres +6% grip +3% turn, motor +4% top speed, gearing +7% pickup per level; applied to the player only via `upStats`). Liveries (`LIVS`, 250 Kb each, chosen per car in `S.liv`) and boost flames (`FLAMES`, 200 Kb, global `S.flame`), owned list `S.cos`. Track variants: Reverse 300 Kb, Night 400 Kb per track, in `S.unlock` (`desk-r`, `desk-n`...), toggled on the track cards; records are kept per variant (`recKey`).
+- Reverse tracks are built from the reversed control points (`TRR`), with their own clutter layout. Night = darkness overlay with headlight cones and a couple of lamp pools (`drawNight`).
+- Race hazards moved to a per-race list `R.haz` so twists can add spills.
+- Fixed clutter: tip lateral now measured on its own nearest sample, only placed on gentle sections, a bit shorter. AI still occasionally clips a spill or a tip, but every car finished in all simulated races.
+- Toy box (props for your own tracks) is deferred to the track builder (v2.5).
 
 ## 2.1.2 changes
 - Full screen: manifest `display: fullscreen` (with `display_override` fallback to standalone) so the installed Android app hides the status bar. Settings › Full screen (`S.settings.fs`, default on) also calls the Fullscreen API on the first tap or keypress, for browser play. Browsers only allow this from a user gesture.
@@ -57,7 +65,7 @@
 - Tested in headless Chrome at phone and desktop sizes (menus, a full Grand Prix, Quick Race, Time Trial, keyboard drift). Not yet tested on a real phone, and sound couldn't be heard in testing.
 - `window.TR_DEBUG` is a small test hook (autopilot, overview camera). Harmless, but can be removed before Play Store.
 
-## Release checklist for 2.1.2
+## Release checklist for 2.2.0
 - [x] VERSION and version.json bumped together
 - [x] What's New updated
 - [x] SW cache name bumped
@@ -65,7 +73,7 @@
 - [x] NOTES.md updated
 
 ## Roadmap (agreed Dec 2026)
-- **v2.2 Daily Races + K-Buks overhaul** (proposed next): 3 date-seeded races a day (Easy / Normal / Hard), each with a twist; medals, first-clear rewards and a streak bonus. K-Buks gain real uses (see the proposal in chat: car upgrades, cosmetics, track variants, toy box).
+- **v2.2 Daily Races + K-Buks overhaul** (DONE in 2.2.0): 3 date-seeded races a day (Easy / Normal / Hard), each with a twist; medals, first-clear rewards and a streak bonus. K-Buks gain real uses (see the proposal in chat: car upgrades, cosmetics, track variants, toy box).
 - **v2.2b Race modes** (with or right after v2.2): Sprint (point-to-point), Drag (straight ruler strip, timing-based gears), Drift (score points for drift chains), Endurance (long race with battery/tyre wear). Also feed the daily-race twists.
 - **v2.3 A living table**: giant hand moving the mug, cat paw, phone buzz, live coffee spill, lights-out lap; each telegraphed first.
 - **v2.4 Toy mechanics**: battery / pull-back / wind-up cars, pit lane, Garage becomes toy modding.
